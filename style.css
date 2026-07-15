@@ -1,0 +1,293 @@
+@import url('https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@700;800;900&display=swap');
+
+/* ===== リセット & ベース ===== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  width: 100%; height: 100%;
+  overflow: hidden;
+  font-family: 'M PLUS Rounded 1c', 'Hiragino Maru Gothic Pro', sans-serif;
+  background: #fff;
+}
+
+/* ===== オープニング ===== */
+#opening {
+  position: fixed; inset: 0; z-index: 9999;
+  background: #000;
+  transition: opacity 1.2s ease;
+}
+#opening.fade-out { opacity: 0; pointer-events: none; }
+#opening-video { width: 100%; height: 100%; object-fit: cover; }
+
+/* ===== メインサイト ===== */
+#main {
+  position: relative; width: 100%; height: 100vh;
+  overflow: hidden; background: #fff;
+  transition: opacity 0.6s ease;
+}
+#main.hidden  { opacity: 0; pointer-events: none; }
+#main.visible { opacity: 1; pointer-events: auto; }
+
+/* ===== 装飾円 =====
+   基準 1920×1080。vw換算: px ÷ 19.2
+   半径 = 直径/2。中心(cx,cy)から top/left を計算。
+   top  = cy/1080*100vh - r
+   left = cx/1920*100vw - r
+   ただし画面外にはみ出す場合は負値・100%超もOK
+*/
+.deco {
+  position: absolute;
+  border-radius: 50%;
+  animation: sway 10s ease-in-out infinite;
+}
+
+/* ── 左上 緑 d=700 center≈(-50,-50) ── */
+.deco-tl-green {
+  width: 40vw; height: 40vw;
+  background: #8CD64C;
+  top: -24vw; left: -10vw;
+  animation-delay: 0s; z-index: 1;
+}
+
+/* ── 左 オレンジ d=500 center≈(-60,400) ── */
+.deco-l-orange {
+  width: 26.04vw; height: 26.04vw;   /* 500/19.2 */
+  background: #ff914d;
+  /* center y=400: top=400/1080*100vh - 250px≈37vh-13vw */
+  top: calc(400 / 1080 * 100vh - 13.02vw);
+  left: calc(-60px - 13.02vw);
+  /* left近似: -60px≈-3.1vw → left=-3.1vw-13.02vw=-16.1vw */
+  left: -16.1vw;
+  animation-delay: -1.5s; z-index: 1;
+}
+
+/* ── 上中央 赤 d=450 center≈(760,-55) ── */
+.deco-tc-red {
+  width: 23.44vw; height: 23.44vw;   /* 450/19.2 */
+  background: #FA4B4B;
+  /* center y=-55: top=-55-225≈-280px≈-14.6vw */
+  top: -14.6vw;
+  /* center x=760: left=760/19.2vw - 225/19.2vw = 39.6vw-11.7vw=27.9vw */
+  left: 23vw;
+  animation-name: sway-abs; animation-delay: -2s; z-index: 0;
+}
+
+/* ── 右上 緑 d=650 center≈(1970,-50) ── */
+.deco-tr-green {
+  width: 33.85vw; height: 33.85vw;   /* 650/19.2 */
+  background: #8CD64C;
+  /* 右上角に見切れ: center右端外 → right=-16.9vw, top=-16.9vw */
+  top: -16.9vw; right: -16.9vw;
+  animation-name: sway-abs; animation-delay: -4s;
+  z-index: 5; /* メニュートリガー用に前面 */
+}
+
+/* ── 左下 青 d=700 center≈(-50,1130) ── */
+.deco-bl-blue {
+  width: 36.46vw; height: 36.46vw;
+  background: #5BC2F0;
+  /* center y≈1130: bottom=-(1130-1080)-350=-380px≈-19.8vw */
+  bottom: -19.8vw; left: -19.8vw;
+  animation-delay: -5s; z-index: 2;
+}
+
+/* ── 左下 赤 d=350 center≈(170,880) ── */
+.deco-bl-red {
+  width: 18.23vw; height: 18.23vw;   /* 350/19.2 */
+  background: #FA4B4B;
+  /* center x=170: left=170/19.2vw-9.11vw=8.85vw-9.11vw=-0.26vw */
+  left: -0.26vw;
+  /* center y=880: top=880/1080*100vh-9.11vw=81.5vh-9.11vw */
+  top: calc(81.5vh - 9.11vw);
+  animation-name: sway-abs; animation-delay: -7s; z-index: 3;
+}
+
+/* ── 右下 青 d=900 center≈(1970,1130) 上端y≈620 ── */
+.deco-br-blue {
+  width: 46.88vw; height: 46.88vw;   /* 900/19.2 */
+  background: #5BC2F0;
+  bottom: -23.44vw; right: -28vw;
+  animation-delay: -6s; z-index: 2;
+}
+
+/* ── 右下 赤 d=550 center≈(1650,950) ── */
+.deco-br-red {
+  width: 28.65vw; height: 28.65vw;   /* 550/19.2 */
+  background: #FA4B4B;
+  /* center x=1650: left=1650/19.2vw-14.32vw=85.9vw-14.32vw=71.6vw */
+  left: 71.6vw;
+  /* center y=950: top=950/1080*100vh-14.32vw=87.96vh-14.32vw */
+  top: calc(93vh - 14.32vw);
+  animation-name: sway-abs; animation-delay: -3s; z-index: 1;
+}
+
+/* ===== 揺れアニメーション ===== */
+@keyframes sway {
+  0%   { transform: translate(0,0); }
+  25%  { transform: translate(8px, 12px); }
+  50%  { transform: translate(-6px, 8px); }
+  75%  { transform: translate(10px,-6px); }
+  100% { transform: translate(0,0); }
+}
+@keyframes sway-abs {
+  0%   { transform: translate(0,0); }
+  25%  { transform: translate(-8px, 10px); }
+  50%  { transform: translate(6px, 8px); }
+  75%  { transform: translate(-10px,-5px); }
+  100% { transform: translate(0,0); }
+}
+
+/* ===== メニューボタン ===== */
+.menu-btn {
+  position: fixed;      /* overlayより確実に前面 */
+  top: 2.8vh; right: 3.1vw;
+  z-index: 9000;        /* overlayの100より大幅に上 */
+  background: none; border: none;
+  font-family: inherit;
+  font-size: clamp(20px, 2.5vw, 48px);
+  font-weight: 900; letter-spacing: 0.12em;
+  cursor: pointer; color: #111;
+}
+
+/* ===== 中央コンテンツ =====
+   ロゴ上端 y≈300/1080=27.8%
+   ロゴ x中心 = (380+1550)/2=965/1920=50.3% ≈ 中央
+*/
+.center-content {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  width: 90%;
+  max-width: 1300px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  /* ロゴPNGの透明余白ぶんだけ上にずらす */
+  margin-top: -3vw;
+}
+
+.logo-wrap { margin-bottom: 0; }
+.logo-img {
+  width: min(68vw, 1300px);
+  height: auto;
+  display: block;
+  margin: 0 auto;
+  /* PNGの下透明余白を詰める */
+  margin-bottom: -3vw;
+}
+
+.subtitle {
+  margin-top: 0;
+  margin-bottom: 4vh;
+  font-size: clamp(16px, 2.08vw, 40px);
+  font-weight: 900;
+  letter-spacing: 0.06em;
+}
+
+/* SNSリンク y≈685, y≈745 → 間隔60px/1080=5.6vh */
+.links {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2.8vh;  /* ≈30px(やや広め) */
+}
+
+.link-item {
+  font-family: inherit;
+  font-size: clamp(14px, 1.77vw, 34px);
+  font-weight: 900;
+  text-decoration: none;
+  letter-spacing: 0.05em;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+}
+
+.link-item .arrow { color: #FA4B4B; }
+
+/* ===== メニューオーバーレイ ===== */
+.menu-overlay {
+  position: fixed; inset: 0;
+  z-index: 100;
+  pointer-events: none; overflow: hidden;
+}
+.menu-overlay.open { pointer-events: auto; }
+
+/*
+  緑パネル
+  閉: deco-tr-green と同サイズ・同位置
+  開: 3.pngの大楕円(右側縦全体を覆う)
+*/
+.menu-green-bg {
+  position: absolute;
+  background: #8CD64C;
+  border-radius: 50%;
+  /* 閉じた状態 = deco-tr-green と同じ位置・サイズ */
+  width: 33.85vw; height: 33.85vw;
+  top: -16.9vw; right: -16.9vw;
+  transition:
+    width  0.7s cubic-bezier(0.4,0,0.2,1),
+    height 0.7s cubic-bezier(0.4,0,0.2,1),
+    top    0.7s cubic-bezier(0.4,0,0.2,1),
+    right  0.7s cubic-bezier(0.4,0,0.2,1),
+    border-radius 0.7s cubic-bezier(0.4,0,0.2,1);
+}
+.menu-overlay.open .menu-green-bg {
+  /* 右上を起点とした1/4円。左下角だけ丸める */
+  width: 28vw;
+  height: 70vh;
+  top: 0;
+  right: 0;
+  border-radius: 0 0 0 100%;
+}
+
+/* メニュー項目 */
+.menu-nav {
+  position: absolute; top: 0; right: 0;
+  width: 28%; height: 70%;
+  display: flex; flex-direction: column;
+  justify-content: flex-start; align-items: flex-end;
+  padding-top: 2.8vh; padding-right: 3.1vw;
+  opacity: 0; transform: translateX(20px);
+  /* 閉じるとき: 遅延なしで即フェードアウト */
+  transition: opacity 0.35s ease 0s, transform 0.35s ease 0s;
+  pointer-events: none;
+}
+.menu-overlay.open .menu-nav {
+  opacity: 1; transform: translateX(0); pointer-events: auto;
+  /* 開くとき: 緑が広がった後にフェードイン */
+  transition: opacity 0.35s ease 0.4s, transform 0.35s ease 0.4s;
+}
+
+.menu-nav ul { list-style: none; text-align: right; margin-top: 9vh; }
+.menu-nav ul li { margin-bottom: 2.5vh; }
+.menu-nav ul li a {
+  font-family: inherit;
+  font-size: clamp(16px, 2.08vw, 40px);
+  font-weight: 900; color: #111;
+  text-decoration: none; letter-spacing: 0.08em;
+}
+.menu-nav ul li a:hover { opacity: 0.65; }
+
+/* ===== レスポンシブ ===== */
+@media (max-width: 768px) {
+  .deco-tl-green  { width: 50vw; height: 50vw; top: -22vw; left: -22vw; }
+  .deco-l-orange  { width: 36vw; height: 36vw; left: -18vw; top: calc(37vh - 18vw); }
+  .deco-tc-red    { width: 34vw; height: 34vw; top: -17vw; left: calc(39.6vw - 17vw); }
+  .deco-tr-green  { width: 48vw; height: 48vw; top: -22vw; right: -22vw; }
+  .deco-bl-blue   { width: 50vw; height: 50vw; bottom: -22vw; left: -22vw; }
+  .deco-bl-red    { width: 26vw; height: 26vw; left: 0; }
+  .deco-br-blue   { width: 64vw; height: 64vw; bottom: -28vw; right: -28vw; }
+  .deco-br-red    { width: 40vw; height: 40vw; }
+
+  .center-content { max-width: 95%; }
+  .logo-img { width: 85vw; }
+
+  .menu-nav { width: 65%; }
+  .menu-overlay.open .menu-green-bg {
+    width: 80vw; height: 110vh;
+    top: -5vh; right: -22vw;
+  }
+}

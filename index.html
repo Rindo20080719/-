@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>久留米高専機械工学科65期生</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- オープニング動画 -->
+  <div id="opening">
+    <video id="opening-video" autoplay muted playsinline>
+      <source src="機械科.mp4" type="video/mp4">
+    </video>
+  </div>
+
+  <!-- メインサイト -->
+  <div id="main" class="hidden">
+
+    <!-- 背景装飾(仕様書順) -->
+    <div class="deco deco-tl-green"></div>
+    <div class="deco deco-l-orange"></div>
+    <div class="deco deco-tc-red"></div>
+    <div class="deco deco-tr-green"></div>
+    <div class="deco deco-bl-blue"></div>
+    <div class="deco deco-br-blue"></div>
+    <div class="deco deco-br-red"></div>
+
+    <!-- メニューボタン(常に最前面・トグル) -->
+    <button class="menu-btn" id="menu-btn" onclick="toggleMenu()">メニュー</button>
+
+    <!-- 中央コンテンツ -->
+    <div class="center-content">
+      <div class="logo-wrap">
+        <img src="logo.png" alt="NITKC 65A" class="logo-img">
+      </div>
+
+      <p class="subtitle" id="subtitle">久留米高専機械工学科65期生</p>
+
+      <div class="links">
+        <a href="https://x.com/NITKC65A" target="_blank" class="link-item" id="link-twitter">
+          <span id="twitter-text">公式ツイッター・X</span> <span class="arrow">←</span>
+        </a>
+        <a href="https://www.instagram.com/kurume65a/" target="_blank" class="link-item" id="link-instagram">
+          <span id="instagram-text">公式インスタグラム</span> <span class="arrow">←</span>
+        </a>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- メニューオーバーレイ -->
+  <div id="menu-overlay" class="menu-overlay">
+    <div class="menu-green-bg" id="menu-green-bg"></div>
+    <nav class="menu-nav" id="menu-nav">
+      <ul>
+        <li><a href="#">公式アカウント</a></li>
+        <li><a href="#">高専祭について</a></li>
+        <li><a href="#">クラスのこと</a></li>
+        <li><a href="#">一言</a></li>
+      </ul>
+    </nav>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
